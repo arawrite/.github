@@ -1,0 +1,41 @@
+name: PR checklist
+
+on: workflow_call
+
+permissions: {}
+
+jobs:
+  pr-checklist:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 5
+    steps:
+      - name: Require every box ticked outside Left to do and code blocks
+        shell: bash
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          if [ "$CHANGED_FILES" -eq 0 ]; then
+            echo "::notice::Skipped: the PR's diff against its base is empty"
+            exit 0
+          fi
+          failed=0
+          while IFS= read -r line; do
+            echo "::error::Unchecked: ${line#"${line%%[![:space:]]*}"}"
+            failed=1
+          done < <(printf '%s\n' "$BODY" | tr -d '\r' | awk '
+            { line = $0; while (sub(/^ ? ? ?> ?/, "", line)) {} }
+            match(line, /^ ? ? ?(```+|~~~+)/) {
+              mark = substr(line, RSTART, RLENGTH); sub(/^ */, "", mark)
+              rest = substr(line, RSTART + RLENGTH)
+              if (fence == "") { fence = mark; next }
+              if (substr(mark, 1, 1) == substr(fence, 1, 1) && length(mark) >= length(fence) && rest ~ /^[ \t]*$/) { fence = ""; next }
+            }
+            fence != "" { next }
+            match(line, /^ ? ? ?#+([ \t]|$)/) {
+              hashes = substr(line, RSTART, RLENGTH); gsub(/[^#]/, "", hashes)
+              if (length(hashes) <= 6) left = (line ~ /^ ? ? ?#+[ \t]+Left to do[ \t]*$/)
+            }
+            !left && line ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]+\[ \]/ { print }')
+          exit "$failed"
