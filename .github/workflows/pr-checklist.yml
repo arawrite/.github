@@ -25,11 +25,15 @@ jobs:
             echo "::error::Unchecked: ${line#"${line%%[![:space:]]*}"}"
             failed=1
           done < <(printf '%s\n' "$BODY" | tr -d '\r' | awk '
-            { line = $0; while (sub(/^ ? ? ?> ?/, "", line)) {} }
+            {
+              line = $0; depth = 0
+              while ((fence == "" || depth < fdepth) && sub(/^ ? ? ?> ?/, "", line)) depth++
+              if (depth < fdepth) fence = ""
+            }
             match(line, /^ ? ? ?(```+|~~~+)/) {
               mark = substr(line, RSTART, RLENGTH); sub(/^ */, "", mark)
               rest = substr(line, RSTART + RLENGTH)
-              if (fence == "") { fence = mark; next }
+              if (fence == "" && !(mark ~ /^`/ && rest ~ /`/)) { fence = mark; fdepth = depth; next }
               if (substr(mark, 1, 1) == substr(fence, 1, 1) && length(mark) >= length(fence) && rest ~ /^[ \t]*$/) { fence = ""; next }
             }
             fence != "" { next }
