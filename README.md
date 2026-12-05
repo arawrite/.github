@@ -24,7 +24,7 @@ and one job whose id is the shared job's, calling the shared file by a tag's ful
 ```yaml
 jobs:
   secret-scan:
-    uses: arawrite/.github/.github/workflows/secret-scan.yml@<full SHA> # v1.0.0
+    uses: arawrite/.github/.github/workflows/secret-scan.yml@<full SHA> # v1.0.1
 ```
 
 The check is then named `<job> / <job>`, such as `secret-scan / secret-scan`.
