@@ -29,7 +29,10 @@ jobs:
 
 The check is then named `<job> / <job>`, such as `secret-scan / secret-scan`.
 A shared job can only narrow the caller's permissions.
-Dependabot's `github-actions` updates move the pin to each new tag;
+Dependabot's `github-actions` updates move the pin to each new tag
+once the tag is three days old, the default cooldown of the
+[Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference),
+at the repo's next weekly run;
 a repo without Dependabot moves it by hand.
 
 ## Releasing a change
