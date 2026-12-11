@@ -42,7 +42,11 @@ jobs:
             fence != "" { next }
             match(line, /^ ? ? ?#+([ \t]|$)/) {
               hashes = substr(line, RSTART, RLENGTH); gsub(/[^#]/, "", hashes)
-              if (length(hashes) <= 6) left = (line ~ /^ ? ? ?#+[ \t]+Left to do[ \t]*$/)
+              level = length(hashes)
+              if (level <= 6 && !(left && level > left_level)) {
+                title = tolower(line); sub(/^ *#+[ \t]*/, "", title); sub(/[ \t]+#+[ \t]*$/, "", title); sub(/[ \t]+$/, "", title)
+                left = (title ~ /^left to do:?$/); left_level = level
+              }
             }
             !left && line ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]+\[ \]/ { print }')
           exit "$failed"
