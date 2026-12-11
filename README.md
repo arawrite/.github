@@ -24,7 +24,7 @@ and one job whose id is the shared job's, calling the shared file by a tag's ful
 ```yaml
 jobs:
   secret-scan:
-    uses: arawrite/.github/.github/workflows/secret-scan.yml@<full SHA> # v1.0.1
+    uses: arawrite/.github/.github/workflows/secret-scan.yml@<full SHA> # v1.0.2
 ```
 
 The check is then named `<job> / <job>`, such as `secret-scan / secret-scan`.
@@ -38,5 +38,5 @@ a repo without Dependabot moves it by hand.
 ## Releasing a change
 
 Each change merges into `main` and is tagged there with the next
-[Semantic Versioning](https://semver.org/) version, such as `v1.0.1`.
+[Semantic Versioning](https://semver.org/) version, such as `v1.0.2`.
 This repo has no Dependabot, so the `actions/checkout` pin moves by hand, with a new tag.
