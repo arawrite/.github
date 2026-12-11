@@ -7,6 +7,9 @@ permissions: {}
 jobs:
   pr-checklist:
     if: ${{ !github.event.pull_request.draft }}
+    concurrency:
+      group: ${{ github.workflow }}-pr-checklist-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: [self-hosted, Linux]
     timeout-minutes: 5
     steps:
